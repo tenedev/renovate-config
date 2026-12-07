@@ -1,18 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "timezone": "Asia/Kolkata",
-  "schedule": [
-    "* 9 * * 3,6"
-  ],
-  "automergeSchedule": [
-    "* 9-20 * * 1"
-  ],
+  "schedule": ["* 9 * * 3,6"],
+  "automergeSchedule": ["* 9-20 * * 1"],
 
   "extends": [
     "config:recommended",
     ":semanticCommits",
     ":semanticCommitTypeAll(chore)",
-    ":dependencyDashboard",
     ":disableRateLimiting",
     "helpers:pinGitHubActionDigestsToSemver",
     ":configMigration",
@@ -20,7 +15,6 @@
     "abandonments:recommended",
     "workarounds:all",
     "group:definitelyTyped",
-    "group:monorepos",
     "group:nodeJs",
     "group:githubArtifactActions",
     "group:react",
@@ -36,89 +30,71 @@
 
   "rangeStrategy": "bump",
 
-  "gitIgnoredAuthors": ["66853113+pre-commit-ci[bot]@users.noreply.github.com", "114827586+autofix-ci[bot]@users.noreply.github.com"],
-
+  "gitIgnoredAuthors": [
+    "66853113+pre-commit-ci[bot]@users.noreply.github.com",
+    "114827586+autofix-ci[bot]@users.noreply.github.com"
+  ],
   "ignoreAuthors": ["pre-commit-ci[bot]", "autofix-ci[bot]"],
 
   "osvVulnerabilityAlerts": true,
-
   "vulnerabilityAlerts": {
     "labels": ["security"],
     "automerge": false
   },
 
   "minimumReleaseAge": "3 days",
-  "rebaseWhen": "auto",
 
   "prHourlyLimit": 5,
   "prConcurrentLimit": 10,
 
   "automerge": true,
   "automergeStrategy": "squash",
-  
+
   "stopUpdatingLabel": "hold",
 
-  "dependencyDashboardAutoclose": false,
-
   "lockFileMaintenance": {
-    "enabled": false,
-    "schedule": ["on sunday"],
-    "groupName": "lockfile maintenance",
-    "automerge": true
+    "enabled": false
   },
 
   "postUpdateOptions": ["pnpmDedupe"],
 
   "packageRules": [
     {
-      "description": "Automerge security/vulnerability fixes, but ONLY non-major",
-      "matchUpdateTypes": ["patch", "minor"],
-      "matchJsonata": ["isVulnerabilityAlert"],
-      "automerge": true,
-      "minimumReleaseAge": "0 days",
-      "addLabels": ["security", "{{updateType}}"]
-    },
-    {
-      "description": "Never automerge major security updates - needs manual review",
-      "matchUpdateTypes": ["major"],
-      "matchJsonata": ["isVulnerabilityAlert"],
-      "automerge": false,
-      "addLabels": ["security", "breaking-change", "major"]
+      "description": "Label every major/minor/patch update with its type",
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "addLabels": ["{{updateType}}"]
     },
     {
       "description": "Never automerge major updates",
       "matchUpdateTypes": ["major"],
       "automerge": false,
-      "addLabels": ["breaking-change", "{{updateType}}"]
+      "addLabels": ["breaking-change"]
     },
     {
-      "description": "Automerge minor and patch updates",
+      "description": "Non-major security fixes: no release-age wait",
       "matchUpdateTypes": ["patch", "minor"],
-      "automerge": true,
-      "addLabels": ["{{updateType}}"]
+      "matchJsonata": ["isVulnerabilityAlert"],
+      "minimumReleaseAge": "0 days"
     },
     {
-      "description": "Never automerge major GitHub Actions updates",
+      "description": "GitHub Actions: label all majors",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["major"],
-      "automerge": false,
-      "addLabels": ["github-actions", "breaking-change", "{{updateType}}"]
+      "addLabels": ["github-actions"]
     },
     {
-      "description": "Automerge minor and patch GitHub Actions updates",
+      "description": "GitHub Actions: group non-major updates",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "groupName": "github actions",
-      "automerge": true,
-      "addLabels": ["github-actions", "{{updateType}}"]
+      "addLabels": ["github-actions"]
     },
     {
       "description": "Group Docker non-major updates",
       "matchManagers": ["dockerfile", "docker-compose"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "docker",
-      "automerge": true,
-      "addLabels": ["docker", "{{updateType}}"]
+      "addLabels": ["docker"]
     },
     {
       "description": "Do not update manually managed Node version constraints",
